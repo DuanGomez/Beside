@@ -1,0 +1,30 @@
+# Arma la demo web de Beside con rutas desde la raíz, para publicarla en Cloudflare Pages
+# (beside-mapa.pages.dev). Deja el resultado en la rama "cloudflare".
+name: Paquete para Cloudflare
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          cache: true
+      - run: flutter pub get
+      - run: flutter build web --release --base-href / --dart-define=DEMO=true --dart-define=JUNTOS=true -o build/cloudflare
+      - name: Guardar en la rama cloudflare
+        run: |
+          cd build/cloudflare
+          git init -q -b cloudflare
+          git config user.name "Duan Gómez"
+          git config user.email "duangomez8@gmail.com"
+          git add -A
+          git commit -qm "Demo web de Beside para Cloudflare Pages"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" cloudflare
